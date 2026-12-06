@@ -1,0 +1,14 @@
+DATA_DIR = "data"
+OUTPUT_DIR = "outputs/hafta1"
+
+IMAGE_SIZE = (400, 200)
+GAMMA = 1.0
+GAUSS_KERNEL = (5, 5)
+MEDIAN_KERNEL = 5
+
+ADAPTIVE_BLOCK = 21
+ADAPTIVE_C = 5
+
+MORPH_KERNEL_SIZE = 7
+CNN_MODEL = "yolov8n-seg.pt"
+VEHICLE_CLASSES = [2, 5, 7]  # car, bus, truck

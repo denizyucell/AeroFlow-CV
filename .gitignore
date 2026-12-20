@@ -1,8 +1,10 @@
 __pycache__/
 *.pyc
 .venv/
+.venv-*/
 venv/
+.env*
+outputs/canli/
+
 *.pt
-~$*.docx
-docs/
 *.docx

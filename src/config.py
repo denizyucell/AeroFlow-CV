@@ -12,3 +12,18 @@ ADAPTIVE_C = 5
 MORPH_KERNEL_SIZE = 7
 CNN_MODEL = "yolov8n-seg.pt"
 VEHICLE_CLASSES = [2, 5, 7]  # car, bus, truck
+
+# Sanal rüzgar tüneli
+TUNNEL_NX, TUNNEL_NY = 260, 120
+CAR_HEIGHT_RATIO = 0.20
+CAR_WIDTH_RATIO = 0.45
+CAR_X_RATIO = 0.18
+GROUND_ROWS = 2
+WIND_SPEED = 0.065
+TAU = 0.56  # relaksasyon zamanı (viskozite)
+STEPS_PER_FRAME = 4
+DISPLAY_SCALE = 4
+
+# Karşılaştırma
+WARMUP_STEPS = 4500
+AVG_STEPS = 2000

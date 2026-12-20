@@ -1,0 +1,55 @@
+Girdi ve kapsam
+Bu çalışmada neyi araştırdın?|Yan silüetin direnç sıralamasını ne kadar açıklayabildiğine baktım.|Aynı giriş hızını ve araç yüksekliğini korudum. Dört modelin 2B sıralamasını seçili üretici verileriyle karşılaştırdım.
+Görüntü işleme nerede başlıyor?|Fotoğrafı tünelin okuyabileceği bir katı bölgeye çevirdim.|Renkli fotoğraf, maske, sınır ve engel matrisi sırasıyla gösterilebilir. Akış hesabına pikselin rengi taşınmaz.
+Yapay zekâ kullandın mı?|Evet, araç alanını bulmak için hazır bir model kullandım.|YOLOv8n-seg ön maskeyi verir. Temizlik, açı ölçümü ve akış hesabı ayrı kodlarda yapılır. Yeni ağ eğitmedim.
+Neden yandan çekim?|Kaput, tavan ve arka çizgi aynı düzlemde görülebiliyor.|Eğik çekimde uzunluk kısalabilir. Tam 90 dereceyi kanıtlayan kamera bilgisi yok. Uygunluğu görsel olarak kontrol ettim.
+Kaç araç var?|Beş fotoğraf var ama karşılaştırmada dört model saydım.|BMW iki karede yer alıyor. İlk hafta altı girdi raporlanmıştı. Son arşivde bulunmayan altıncı örneği ölçülmüş gibi eklemedim.
+%
+Maske seçimi
+Neden görüntüyü doğrudan 400 × 200 yapmadın?|Aracı basık veya uzun göstermek istemedim.|İki boyut için gereken ölçeklerden küçük olanını seçtim. Kenarlarda kalan alanı doldurdum. Bu işlem perspektifi düzeltmez.
+Gamma gerçekten bir şey değiştirdi mi?|Bu çalıştırmada hayır. Gamma 1 olarak kaldı.|Bir sayının birinci kuvveti kendisine eşittir. Kodda bu adım var ama etkisini bir başarı olarak saymıyorum.
+Gauss ve medyan aynı işi mi yapıyor?|Gauss komşuları ağırlıklandırır. Medyan ortadaki değeri seçer.|Gauss klasik eşiklemeden önce gri görüntüye, medyan ise ham maskeye uygulanıyor. İşlem sırası farklı.
+Otsu neden tek başına yetmiyor?|Aynı parlaklıkta hem ağaç hem otomobil olabilir.|Otsu parlaklık sınıflarını ayırır. Bunun araç sınırıyla örtüşme zorunluluğu yok. Beyaz BMW’deki boşlukları gösterebilirim.
+Kâğıt çiziminde ne değişiyor?|Yerel eşikleme kullanılıyor.|Kamera modunda yakın çevreye göre koyu çizgiler seçiliyor. Arşivde deney yapabileceğim gerçek bir çizim olmadığı için sonuç iddiasında bulunmadım.
+%
+Maske kalitesi
+İki araç görünürse hangisi seçilir?|Göreli alanı büyük olan aday seçilir.|Modelin araç sınıflarına ait aday maskelerinin alanları karşılaştırılır. Büyük bir otobüs öndeki otomobilden büyük görünürse yanlış seçim olabilir.
+Açma ve kapama ne işe yarıyor?|Açma küçük çıkıntıları, kapama küçük kesintileri azaltıyor.|Açmada önce aşındırma, sonra genişletme uygulanır. Kapamada sıra tersidir. 7 × 7 elips ince ayrıntılara da zarar verebilir.
+Camları neden doldurdun?|Havanın araç kabininden geçmesini önledim.|Dışarıya bağlı olmayan siyah delikler beyaza döner. Alt gövdeye dışarıdan açık boşluklar maskenin izin verdiği ölçüde kalır.
+Tekerlekleri ayrı mı modelledin?|Hayır, araçla birlikte sabit silüetin parçası oldular.|Jant çizgileri Canny görüntüsünde görünür. Tünelde ayrı dönüş hızı tanımlanmadı. Tekerlek çevresindeki akış bu yüzden sınırlı temsil edilir.
+Maskenin doğru olduğunu nereden biliyorsun?|Dış çizgiyi fotoğrafın üzerinde kontrol ettim.|Kaput, tampon, tavan ve tekerleğe bakıyorum. Bağımsız elle çizilmiş maske olmadığı için yüzdelik segmentasyon başarısı vermiyorum.
+%
+Kenar ve açı
+Morfolojik sınır nasıl bulundu?|Beyaz bölgenin küçültülmüş halini kendisinden çıkardım.|3 × 3 komşulukta kenarda kalan pikseller aşındırmada kayboluyor. Fark görüntüsünde dış şerit kalıyor.
+Canny ile Sobel arasındaki fark nedir?|Canny kenarları seçer, Sobel değişimin yönünü hesaplamama yardım eder.|Fotoğraftaki ince ayrıntıları Canny ile gösterdim. Açı için maskenin Gx ve Gy değerlerini kullandım.
+Neden atan2 (iki bileşenli açı) kullandın?|İki bileşenin işaretini de korumak istedim.|Üst çizgide sağa doğru yükselişi pozitif tanımladım. Görüntüde y aşağı yönlü. Bu tanımla atan2(Gx, Gy) kullanılıyor.
+Ön camı nasıl buluyorsun?|Üst çizginin ön bölümünde en dik yükselişi arıyorum.|%20–60 arasında %8 genişlikli pencere kaydırıyorum. Ortanca açısı en büyük olanı seçiyorum. Camın kendisini ayrıca tanımıyorum.
+Golf’ün açısına ne kadar güvenirsin?|Yaklaşık değer olarak kullanırım.|Araç maskesi 105 × 39 piksel. Ön cam penceresi yalnız sekiz veya dokuz sütuna denk geliyor. Birkaç piksellik kayma sonucu değiştirebilir.
+%
+Akış motoru
+Neden Lattice Boltzmann (kafes Boltzmann) seçtin?|Piksel maskesini doğrudan hücre dizisine aktarabildim.|NumPy dizileriyle dokuz yöndeki dağılımları taşıyorum. Düzensiz gövde sınırını katı hücrelerle tanımlamak kolay.
+D2Q9 neden dokuz?|Dört düz, dört çapraz ve bir durağan durum var.|Her hücrenin dokuz sayısı o hız yönlerindeki dağılımları temsil eder. Dokuz farklı rüzgâr girişi yok.
+Yayılım ve çarpışma ne demek?|Dağılımlar komşuya taşınır ve yerel dengeye yaklaşır.|step içinde taşıma ve sınırlar uygulanır. Yoğunluk ve hızdan denge bulunur. Farkın ne kadarının güncelleneceğini τ belirler.
+Araç içinden hava nasıl geçmiyor?|Katı hücrelerde gelen dağılım zıt yöne döner.|OPP dizisi karşıt yönleri eşler. Katı hücre hızları görselleştirmede de sıfırlanır. Araca çarpan bağlantılar ayrıca kuvvet hesabına girer.
+Sağ kenardan çıkan akış sola dönüyor mu?|Kenarlar her adımda yeniden tanımlanıyor.|NumPy roll taşıma sırasında diziyi sarar. Sol kenarı giriş dağılımıyla, sağ kenarı önceki sütunla değiştiriyorum. Sağ sınır yaklaşık bir çıkıştır.
+%
+Ölçek ve kararlılık
+Hız kaç km/saat?|Bu koşuda km/saat cinsinden bir karşılığı tanımlamadım.|Giriş 0,065 hücre/adım. Fiziksel hücre uzunluğu ve zaman adımı eşlenmeden yol hızına çevirmek yanıltıcı olur.
+Reynolds sayısını nasıl buldun?|Hızla araç yüksekliğini çarpıp kinematik viskoziteye böldüm.|0,065 × 24 / 0,02 = 78. Bu model ölçeğinde ataletin viskoz etkilere oranıdır. Gerçek otomobilin Reynolds sayısını eşleştirmedim.
+Neden 6.500 adım?|Başlangıç etkisini ayırıp son bölümde ortalama almak istedim.|İlk 4.500 adımı dışarıda bıraktım. Kalan iki bin adımı ikiye bölüp değişimi de raporladım. Bu sayının en iyi değer olduğunu öne sürmüyorum.
+Yakınsama kanıtlandı mı?|Hayır. Yalnızca son iki pencerenin değişimini kontrol ettim.|Beyaz BMW için fark yaklaşık %1,46. Zamandaki değişimin azalması, farklı ızgaralarda aynı sonuç alınacağının kanıtı değildir.
+Tünelin boyu sonucu etkiler mi?|Evet, yakın üst sınır akışı hızlandırabilir.|Araç yüksekliği tünel yüksekliğinin beşte biri. Sabit zemin ve çıkışın uzaklığı da kuvvet üzerinde etkili olabilir.
+%
+Sonuçların anlamı
+Sürükleme katsayısı (Cd) neden boyutsuz?|Bir kuvveti aynı birimdeki referans kuvvete bölüyorum.|2B hesapta birim derinlik kullanıyorum. Hava yoğunluğu, giriş hızının karesi, yükseklik ve 0,5 çarpanı paydayı oluşturuyor.
+Kuvveti nereden alıyorsun?|Araca ulaşan dağılımların yatay momentum değişiminden.|Bağlantı başına katkı 2 × yatay yön × dağılım. İşaretli toplamı aldım. Zemin bağlantıları araç kuvvetine dahil edilmiyor.
+Kırmızı bölge yüksek basınç mı?|Hız haritasında kırmızı yüksek hızı ifade eder.|Renk ölçeği yerel hız büyüklüğünün giriş hızına oranıdır. Basınç dağılımını bu renkten doğrudan çıkarmadım.
+Vortisite (yerel dönme) türbülans mı?|Hayır. Vortisite akışın yerel dönmesini gösterir.|Düzenli bir girdapta da vortisite olabilir. Arka karedeki ters hız hücrelerini ayrıca saydım. Bunu türbülans yüzdesi olarak sunmuyorum.
+Video ile beyaz çizgiler aynı şey mi?|Video zaman içindeki değişimi, çizgiler tek anın yönünü gösterir.|Her 25 adımda bir hız alanı kaydediliyor. Son karedeki çizgiler ise her noktada yerel hız vektörüne teğet.
+%
+Referans ve savunma
+Puanları fabrikalar mı yayımlıyor?|Hayır. Fabrikadan alınan değer Cd. Puanı ben hesapladım.|Her sütunda en küçük katsayıyı aracın katsayısına bölüp 100 ile çarptım. Bu yüzden mutlak bir otomobil standardı değil.
+Neden Golf için 0,27 seçtin?|Volkswagen bu değeri BlueMotion için açıkça veriyor.|Fotoğraftan motor belli olmuyor. Bu değeri seçili sürüme ait karşılaştırma örneği olarak kullandım. Diğer sürümlere genellemedim.
+Porsche neden birinciyken sona düştü?|İki boyutlu profil bütün gövdeyi temsil edemiyor.|Yan akış ve aktif parçalar modelde eksik. Hangi etkenin ne kadar etkili olduğunu ölçmedim. Üreticinin 0,33 değeri minimum ayara ait.
+Sistemin doğruluğu yüzde kaç?|Bu veriden genel bir doğruluk oranı çıkaramam.|2B Cd ile 3B Cd aynı deneyin ölçümleri değil. Bağımsız bir 3B tahmin modeli yok. Puan farkını doğruluk veya tahmin hatası olarak vermedim.
+Yeni bir fotoğraf eklersem ne olur?|Uygun yan görünüşü canlı modda işleyebilirim.|Araç adını bilmeden maske ve akış hesaplanır. Referans tablosu yalnız belgelenmiş dört model içindir. Canlı tünelde sürgü giriş hızını değiştirdiğinde sabit koşullu puan tablosu değişmez.

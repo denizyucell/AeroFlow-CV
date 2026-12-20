@@ -1,7 +1,6 @@
 import cv2
 import numpy as np
 from scipy.ndimage import binary_fill_holes
-from ultralytics import YOLO
 
 import config
 
@@ -11,6 +10,8 @@ _model = None
 def _get_model():
     global _model
     if _model is None:
+        from ultralytics import YOLO
+
         _model = YOLO(config.CNN_MODEL)
     return _model
 
@@ -32,7 +33,7 @@ def resize_keep_ratio(img, size, pad_value=0):
         canvas = np.full((th, tw, 3), pad_value, dtype=np.uint8)
     x = (tw - nw) // 2
     y = (th - nh) // 2
-    canvas[y:y + nh, x:x + nw] = resized
+    canvas[y : y + nh, x : x + nw] = resized
     return canvas
 
 
@@ -57,7 +58,7 @@ def largest_component(mask):
 
 
 def segment_vehicle_cnn(img):
-    results = _get_model()(img, classes=config.VEHICLE_CLASSES, verbose=False)
+    results = _get_model()(img, classes=config.VEHICLE_CLASSES, verbose=False, retina_masks=True)
     if results[0].masks is None:
         return None
     masks = results[0].masks.data.cpu().numpy()
@@ -71,8 +72,12 @@ def classical_threshold(gray, is_drawing=False):
     blur = cv2.GaussianBlur(enh, config.GAUSS_KERNEL, 0)
     if is_drawing:
         th = cv2.adaptiveThreshold(
-            blur, 255, cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
-            cv2.THRESH_BINARY_INV, config.ADAPTIVE_BLOCK, config.ADAPTIVE_C
+            blur,
+            255,
+            cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+            cv2.THRESH_BINARY_INV,
+            config.ADAPTIVE_BLOCK,
+            config.ADAPTIVE_C,
         )
     else:
         _, th = cv2.threshold(blur, 0, 255, cv2.THRESH_BINARY_INV + cv2.THRESH_OTSU)
@@ -109,6 +114,7 @@ def extract_mask(image_path, is_drawing=False, use_cnn=True, return_steps=False)
         cnn_raw = segment_vehicle_cnn(raw_img)
         if cnn_raw is not None:
             raw_mask = resize_keep_ratio(cnn_raw, config.IMAGE_SIZE, 0)
+            raw_mask = (raw_mask >= 128).astype(np.uint8) * 255
         else:
             raw_mask = otsu_th
 

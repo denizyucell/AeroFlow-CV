@@ -1,0 +1,41 @@
+Yan profilden akışa
+İlk dakika|Bir otomobilin yandan görünüşünü alıp arka planı ayırdım. Kalan beyaz alanı rüzgâr tünelinde katı engel olarak kullandım. Aynı koşullarda dört modelin hangisinin daha az direnç gösterdiğine baktım. Sonra sıralamayı üreticilerin açıkladığı sürükleme katsayılarıyla karşılaştırdım.
+Gösterim sırası|Beyaz BMW fotoğrafında önce ağaçları, sonra Otsu sonucundaki parçaları göster. Son maskede yeşil çizgiyi takip et. Kaput ve cam eğimini gösterdikten sonra 04_Tunel görseline geç. Videoda ilk kare ile son kareyi karşılaştır. En son puan tablosunu aç.
+Ana bulgu|Porsche yan silüet hesabında ilk sırada. Seçilen üretici değerlerinde son sıraya düşüyor. Bu fark önemli, çünkü yan profilde göremediğim ayrıntılar var. Tek bir fotoğraftan gerçek aracın 3B katsayısını ölçtüğümü söyleyemem.
+Neyi teslim ettim?|H1–H2 ara işlem görselleri ve açı ölçümleri, H3 6.500 adımlık akış kayıtları, H4 renk haritaları, puanlar, video ve canlı tünel içerir. İlk raporda altı örnek geçiyor. Son arşivde beş fotoğraf bulundu. Ayrı bir kâğıt çizimi yok.
+Kodun izini sür|prepare.py fotoğrafları işler. simulate.py yalnız maskeleri ve akış parametrelerini kullanır. compare.py ancak hesap bittikten sonra üretici verisini okur. pages.py sunumu, video.py zaman dizisini oluşturur.
+%
+H1   /   Arka planı ayırmak
+Boyut ve parlaklık|segmentation.py içinde resize_keep_ratio, ölçeği min(400 / genişlik, 200 / yükseklik) seçer. 596 × 335 giriş, 355 × 200 olur. Boş yanlara siyah dolgu gelir. Gri görüntüde bir piksel artık üç renk yerine tek bir parlaklık değeridir.
+Klasik dal|contrast_stretch, parlaklığı 255 × (I − min) / (max − min) ile yayar. Sabit görüntüyü değiştirmez. Gamma adımı 255 × (I/255) üzeri γ biçimindedir. Bu koşuda γ = 1 olduğu için parlaklık değişmez. 5 × 5 Gauss filtresi eşikleme öncesinde komşuları ağırlıklı ortalar.
+Eşik seçimi|Otsu (otomatik eşikleme) gri düzeyleri iki gruba ayıran tek bir eşik seçer. Ağaçla kaporta benzer parlaklıktaysa karışabilir. Çizim modunda adaptif (yerel) eşik, 21 × 21 çevrenin Gauss ağırlıklı ortalamasından 5 çıkarır. Fotoğraf sonuçlarıyla çizim deneyi karıştırılmadı.
+Fotoğraf dalı [8]|YOLOv8n-seg (nesne bölütleme modeli), orijinal renkli görüntüde araç adaylarını bulur. segment_vehicle_cnn en büyük araç maskesini seçer. Maske 400 × 200 düzlemine taşınır ve 128 eşik değeriyle yeniden ikili yapılır. Model baştan eğitilmedi. Araç bulunamazsa klasik dala dönülür.
+Maskenin temizlenmesi|refine_mask önce 5 × 5 medyan uygular. 7 × 7 elips ile açma küçük beyaz parçaları kaldırır, kapama dar kesintileri birleştirir. En büyük bağlı bölge korunur ve çevreye kapalı delikler doldurulur. İnce spoylerler bu sırada kaybolabilir.
+%
+H2   /   Kaput ve cam eğimi
+Sınırın çıkarılması|geometry.py içindeki morph_boundary, A maskesinden 3 × 3 elemanla aşındırılmış halini çıkarır. β(A) = A − (A ⊖ B). İç pikseller silinir, kenarlar kalır. Yeşil çizgi bu sınırın fotoğrafla ne kadar örtüştüğünü gösterir.
+İç ayrıntılar [5]|canny_edges, Gauss ile yumuşatılmış gri fotoğrafta 50 ve 150 eşikleriyle kenar arar. Jant, kapı ve cam çizgileri de görülür. Bunları dış sınır gibi kullanmak ölçümü karıştırır.
+Yön ve gradyan|orient_nose_left iki uçtaki üst çizginin yüksekliğini karşılaştırır. Bu örneklerde mavi BMW ile Mokka aynalandı. sobel_gradients, 7 × 7 yumuşatma sonrasında 3 × 3 Sobel ile yatay Gx ve düşey Gy değişimlerini hesaplar.
+Açı hesabı|surface_angles her dolu sütunun ilk beyaz pikselini bulur. Görüntüde y aşağıya arttığı için üst sınırın yükseliş açısı atan2(Gx, Gy) × 180 / π olarak alınır. Kaputta uzunluğun %8–25, arkada %80–97 aralığının ortancası kullanılır. Arkada iniş pozitif gösterilir.
+Beyaz BMW örneği|Maske 328 × 108 px. Oran 328 / 108 ≈ 3,04. Kaput 8,2°, ön cam 30,0°, arka 13,7°. Ön cam için %20–60 bölgesinde %8 genişlikli pencereler taranır. En dik ortanca eğim seçilir. Bunlar fotoğrafa bağlı yaklaşık açılardır.
+%
+H3   /   Hava nasıl ilerliyor?
+D2Q9 (iki boyut, dokuz hız yönü) [6]|wind_tunnel.py içindeki place_car maskeyi 260 × 120 hücrelik tünele taşır. Her hücrede dokuz dağılım vardır. Biri yerinde kalır, dördü yatay ve düşey, dördü çapraz hareket eder. Bu, kafes Boltzmann yöntemidir.
+Bir zaman adımı|WindTunnel.step dağılımları komşulara taşır. Yoğunluk ρ = Σfᵢ ve hız u = Σ(fᵢ cᵢ) / ρ ile bulunur. Burada fᵢ ilgili yöndeki dağılım, cᵢ yön vektörüdür. Çarpışmada her dağılım denge değerine doğru (fᵢ denge − fᵢ) / τ kadar değişir.
+Denge ve viskozite|equilibrium içinde q = cᵢ · u alınır. Denge değeri wᵢ ρ (1 + 3q + 4,5q² − 1,5|u|²) olur. Ağırlıklar merkezde 4/9, eksenlerde 1/9, çaprazlarda 1/36’dır. τ = 0,56 için ν = (τ − 0,5) / 3 = 0,02 hücre²/adım.
+Sınırlar|Sol girişte sabit denge dağılımı, sağda komşu sütunun kopyası kullanılır. Üstte düşey hareket yansır. Araç ve sabit zeminde dağılımlar ters yöne döner. Bu, kaymama koşulunun yaklaşık temsilidir. Dönen tekerlek veya hareketli yol modellenmedi.
+Ölçek [7]|U₀ = 0,065 hücre/adım, H = 24 hücre. Re = U₀ H / ν = 78. Giriş Mach sayısı U₀ √3 ≈ 0,113. Bunlar ızgara değerleridir. Gerçek yol hızına çevrilmedi. Araç yüksekliğinin tünel yüksekliğine oranı %20 olduğundan sınırlar sonucu etkileyebilir.
+%
+H3   /   Grafiği okumak
+Sürükleme [7]|Havanın harekete karşı uyguladığı kuvvetin akış yönündeki bileşenine sürükleme denir. Gerçek araç için F = 0,5 ρ U² A Cd. A önden görünen alan, U bağıl hız ve ρ hava yoğunluğudur. Pay ve payda kuvvet biriminde olduğundan Cd boyutsuzdur.
+2B hesap|Akışkandan araca çarpan her bağlantıda yatay momentum değişimi 2 cᵢₓ fᵢ’dir. Toplamı Fx verir. drag_coefficient birim derinlikte A yerine yüksekliği kullanır. Beyaz BMW için 0,0700755 / (0,5 × 1 × 0,065² × 24) ≈ 1,3822. Bu, 3B Cd değildir.
+Zaman kaydı|İlk 4.500 adımı başlangıç etkisini azaltmak için ayırdım. Kalan 2.000 adımın tamamını ortaladım. İki ardışık bin adımda beyaz BMW için 1,3923 ve 1,3720 buldum. Mutlak farkın ilk ortalamaya oranı yaklaşık %1,46. Sonuç hâlâ değişiyor.
+Renk ve akım çizgisi|Hız büyüklüğü √(ux² + uy²) / U₀. Değer 1 ise giriş hızıyla aynı. 1,54 girişin 1,54 katı. Beyaz eğriler son anda hız vektörüne teğet çizilir. Video ise 25 adım arayla kaydedilmiş 260 gerçek hız alanını oynatır. Video süresi fiziksel süre değildir.
+Arka iz|Vortisite ω = ∂uy/∂x − ∂ux/∂y yerel dönmeyi gösterir. Harita ω Δx / U₀ gösterir. Gövde arkasındaki H × H karede ux < 0 olan hücreler ters akışı işaret eder. Bu değerlerden türbülans şiddeti veya basınç ölçümü çıkarılmadı.
+%
+H4   /   Puanı savunmak
+Neden iki sütun var?|Simülasyon 2B yan profili, üretici gerçek araç için 3B Cd değerini verir. İki dizinin sayısal ölçekleri ayrı. Aynı kuralı her dizinin kendi içinde uyguladım. Puan = 100 × o dizideki en düşük Cd / incelenen Cd. Puanı üretici vermiyor.
+BMW hesabı|İki fotoğrafın 2B ortalaması 1,36794. En düşük 2B değer 1,32590. BMW puanı 100 × 1,32590 / 1,36794 ≈ 96,9. Referanslarda minimum 0,27. Standart 320d örneği 100 × 0,27 / 0,27 = 100 puan. Fark −3,1 puan.
+Porsche hesabı|2B puan 100. Referans puanı 100 × 0,27 / 0,33 ≈ 81,8. Fark +18,2 puan. Bu sayı doğruluk oranı değildir. Yandan görünmeyen geometri, sınırlı çözünürlük ve akış koşulları olası etkenler. Katkılarını ayrı ayrı ölçmedim.
+Sürüm seçimi [1–4]|BMW 320d 0,27. EfficientDynamics Edition için 0,26 kullanılırdı. Golf için doğrulanabilen BlueMotion 0,27 seçildi. Mokka 0,32. Porsche 0,33 en düşük sürükleme ayarı. Fotoğrafların bu sürümleri gösterdiğini garanti edemem.
+Canlı gösterim|BASLAT.bat dosyasına çift tıkla. Araç, giriş hızı ve görünüm seçilebilir. Hız alanı ile vortisite (yerel dönme) görünümü arasında geçilir. Canlı sürükleme katsayısı değişkendir. Puanlar sabit hızlı koşulardan gelir.

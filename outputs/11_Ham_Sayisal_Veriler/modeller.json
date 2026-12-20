@@ -1,0 +1,46 @@
+[
+  {
+    "model": "BMW 3 Serisi",
+    "adet": 2,
+    "cd2": 1.3679373569977589,
+    "cd3_ref": 0.27,
+    "sim_puan": 96.92706305493797,
+    "ref_puan": 100.0,
+    "puan_farki": -3.0729369450620254,
+    "ornek": "F30 sedan · 320d örneği",
+    "kaynak": "https://www.press.bmwgroup.com/netherlands/article/attachment/T0123422NL/180619#page=62"
+  },
+  {
+    "model": "Porsche 911 Turbo S",
+    "adet": 1,
+    "cd2": 1.3259015045692697,
+    "cd3_ref": 0.33,
+    "sim_puan": 100.0,
+    "ref_puan": 81.81818181818181,
+    "puan_farki": 18.181818181818187,
+    "ornek": "992 Coupé (spor otomobil) · en düşük sürükleme ayarı",
+    "kaynak": "https://download.newsroom.porsche.com/dam/jcr%3A89589f6f-2867-470f-a25d-a8113dc38607/PI20200415e_New%20911%20Turbo%20S%20the%20ideal%20aerodynamic%20setup%20for%20every%20driving%20situation.pdf#page=2"
+  },
+  {
+    "model": "Volkswagen Golf VII",
+    "adet": 1,
+    "cd2": 1.4114084328420062,
+    "cd3_ref": 0.27,
+    "sim_puan": 93.94173038200147,
+    "ref_puan": 100.0,
+    "puan_farki": -6.058269617998533,
+    "ornek": "Hatchback (kısa arka kasa) · TDI / TGI BlueMotion örneği",
+    "kaynak": "https://www.volkswagen-newsroom.com/en/40-years-of-golf-2666/download#page=31"
+  },
+  {
+    "model": "Opel Mokka B",
+    "adet": 1,
+    "cd2": 1.5012638432504624,
+    "cd3_ref": 0.32,
+    "sim_puan": 88.3190193736028,
+    "ref_puan": 84.375,
+    "puan_farki": 3.9440193736027993,
+    "ornek": "B serisi · üretici verisi",
+    "kaynak": "https://www.media.stellantis.com/em-en/opel/press/new-opel-mokka-top-aero-for-higher-efficiency-and-lower-emissions"
+  }
+]
